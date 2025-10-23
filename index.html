@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arXiv Semantic Search - Project Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        section {
+            background: white;
+            margin: 2rem 0;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        
+        h3 {
+            color: #555;
+            margin: 1.5rem 0 1rem 0;
+            font-size: 1.3rem;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .feature {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .demo {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .demo img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 1rem;
+        }
+        
+        .demo-placeholder {
+            background: #e9ecef;
+            padding: 4rem 2rem;
+            border-radius: 8px;
+            border: 2px dashed #adb5bd;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .note strong {
+            color: #856404;
+        }
+        
+        ul {
+            margin-left: 2rem;
+            margin-top: 0.5rem;
+        }
+        
+        ul li {
+            margin: 0.5rem 0;
+        }
+        
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>arXiv Semantic Search</h1>
+        <p>A powerful command-line tool for semantically searching arXiv papers using the ZeroEntropy Rust SDK</p>
+    </header>
+
+    <div class="container">
+        <section id="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <h4>🔍 Semantic Search</h4>
+                    <p>Find papers by meaning, not just keywords. Ask natural language questions and get relevant results.</p>
+                </div>
+                <div class="feature">
+                    <h4>📚 Batch Indexing</h4>
+                    <p>Download and index papers by category. Build your own research collections.</p>
+                </div>
+                <div class="feature">
+                    <h4>⚡ Fast</h4>
+                    <p>Built in Rust with async operations for maximum performance.</p>
+                </div>
+                <div class="feature">
+                    <h4>💾 Smart Caching</h4>
+                    <p>PDFs cached locally to avoid re-downloads and save bandwidth.</p>
+                </div>
+                <div class="feature">
+                    <h4>📊 Rich Metadata</h4>
+                    <p>Stores authors, dates, categories, and summaries for each paper.</p>
+                </div>
+                <div class="feature">
+                    <h4>🗂️ Collections</h4>
+                    <p>Organize papers by topic for faster and more targeted searches.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="demos">
+            <h2>Demo & Usage</h2>
+            
+            <div class="demo">
+                <h3>Indexing Papers</h3>
+                <div class="demo-placeholder">
+                    [Add GIF/screenshot showing the indexing process here]
+                </div>
+                <p style="margin-top: 1rem;">Index papers by category with a simple command:</p>
+                <pre><code>cargo run -- index --category cs.AI --limit 30</code></pre>
+            </div>
+            
+            <div class="demo">
+                <h3>Searching Papers</h3>
+                <div class="demo-placeholder">
+                    [Add GIF/screenshot showing search results here]
+                </div>
+                <p style="margin-top: 1rem;">Search using natural language queries:</p>
+                <pre><code>cargo run -- search "how do transformers work"</code></pre>
+            </div>
+            
+            <div class="demo">
+                <h3>Adding Specific Papers</h3>
+                <div class="demo-placeholder">
+                    [Add GIF/screenshot showing adding papers by ID here]
+                </div>
+                <p style="margin-top: 1rem;">Add famous papers directly by arXiv ID:</p>
+                <pre><code>cargo run -- add 1706.03762  # "Attention Is All You Need"</code></pre>
+            </div>
+        </section>
+
+        <section id="quick-start">
+            <h2>Quick Start</h2>
+            
+            <h3>Installation</h3>
+            <pre><code>cd arxiv-search-zeroentropy-rust
+cargo build --release</code></pre>
+            
+            <h3>Setup</h3>
+            <pre><code>export ZEROENTROPY_API_KEY="your-api-key-here"</code></pre>
+            
+            <h3>Basic Workflow</h3>
+            <pre><code># 1. Index recent AI papers
+cargo run -- index --category cs.AI --limit 30
+
+# 2. Search for something specific
+cargo run -- search "attention mechanisms in transformers"
+
+# 3. Add a classic paper
+cargo run -- add 1706.03762
+
+# 4. List your collections
+cargo run -- list</code></pre>
+        </section>
+
+        <section id="notes">
+            <h2>Important Notes</h2>
+            
+            <div class="note">
+                <strong>Performance:</strong> Indexing takes ~5-10 seconds per paper (including download + OCR). Searching is typically under 1 second.
+            </div>
+            
+            <div class="note">
+                <strong>Storage:</strong> The <code>arxiv_cache/</code> directory can grow large. PDFs are cached locally, while embeddings are stored in ZeroEntropy.
+            </div>
+            
+            <div class="note">
+                <strong>Best Practices:</strong>
+                <ul>
+                    <li>Start with 10-20 papers to test, then scale up</li>
+                    <li>Use collections to organize papers by topic</li>
+                    <li>More specific queries yield better results</li>
+                    <li>Check the arXiv links in results for full papers</li>
+                </ul>
+            </div>
+            
+            <h3>Popular arXiv Categories</h3>
+            <ul>
+                <li><code>cs.AI</code> - Artificial Intelligence</li>
+                <li><code>cs.LG</code> - Machine Learning</li>
+                <li><code>cs.CL</code> - Computation and Language (NLP)</li>
+                <li><code>cs.CV</code> - Computer Vision</li>
+                <li><code>cs.RO</code> - Robotics</li>
+                <li><code>math.NT</code> - Number Theory</li>
+                <li><code>physics.atom-ph</code> - Atomic Physics</li>
+            </ul>
+            
+            <h3>Example Queries That Work Great</h3>
+            <ul>
+                <li>"how to train large language models efficiently"</li>
+                <li>"what are the limitations of current vision models"</li>
+                <li>"methods for detecting AI-generated text"</li>
+                <li>"implementation details of flash attention"</li>
+                <li>"architectural improvements over BERT"</li>
+            </ul>
+        </section>
+
+        <section id="architecture">
+            <h2>How It Works</h2>
+            <ol>
+                <li><strong>Download:</strong> Fetches papers from arXiv API and downloads PDFs</li>
+                <li><strong>Cache:</strong> Stores PDFs locally to avoid re-downloading</li>
+                <li><strong>Index:</strong> Sends PDFs to ZeroEntropy for OCR and embedding</li>
+                <li><strong>Metadata:</strong> Extracts and stores title, authors, date, categories</li>
+                <li><strong>Search:</strong> Performs semantic search across all indexed papers</li>
+                <li><strong>Results:</strong> Returns relevant passages with context and metadata</li>
+            </ol>
+        </section>
+
+        <section id="tech-stack">
+            <h2>Built With</h2>
+            <ul>
+                <li><strong>ZeroEntropy Rust SDK</strong> - Semantic search API</li>
+                <li><strong>Tokio</strong> - Async runtime</li>
+                <li><strong>Clap</strong> - CLI parsing</li>
+                <li><strong>Reqwest</strong> - HTTP client</li>
+                <li><strong>Quick-XML</strong> - XML parsing</li>
+                <li><strong>Colored</strong> - Terminal colors</li>
+            </ul>
+        </section>
+    </div>
+
+    <footer>
+        <p>Built with Rust and ZeroEntropy | License: Apache 2.0</p>
+        <p>For support: <a href="mailto:founders@zeroentropy.dev">founders@zeroentropy.dev</a></p>
+    </footer>
+</body>
+</html>
