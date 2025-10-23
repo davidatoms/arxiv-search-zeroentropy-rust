@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""
+Knowledge Scraper - Unified CLI for scraping and searching multiple data sources
+Scrapes: Federal Register, Congress, Courts, Patents, Clinical Trials, arXiv
+Indexes via ZeroEntropy for semantic search
+"""
+
+import sys
+import subprocess
+from pathlib import Path
+
+SCRAPERS_DIR = Path(__file__).parent / "scrapers"
+
+SOURCES = {
+    'federal-register': {
+        'script': 'federal_register.py',
+        'collection': 'federal-register',
+        'description': 'Federal regulations, rules, and notices',
+        'example': './knowledge-scraper scrape federal-register "artificial intelligence" 30 20',
+    },
+    'congress': {
+        'script': 'congress_bills.py',
+        'collection': 'congress-bills',
+        'description': 'Congressional bills and resolutions',
+        'example': './knowledge-scraper scrape congress "healthcare" 118 20',
+        'requires': 'CONGRESS_API_KEY',
+    },
+    'courts': {
+        'script': 'court_opinions.py',
+        'collection': 'court-opinions',
+        'description': 'Court opinions and case law',
+        'example': './knowledge-scraper scrape courts "software patent" scotus 5 20',
+    },
+    'patents': {
+        'script': 'patents.py',
+        'collection': 'patents',
+        'description': 'USPTO patents',
+        'example': './knowledge-scraper scrape patents "neural network" 20',
+    },
+    'trials': {
+        'script': 'clinical_trials.py',
+        'collection': 'clinical-trials',
+        'description': 'Clinical trials from ClinicalTrials.gov',
+        'example': './knowledge-scraper scrape trials "cancer" "immunotherapy" 20',
+    },
+    'arxiv': {
+        'script': '../src/main.rs',
+        'collection': 'arxiv',
+        'description': 'arXiv research papers',
+        'example': './knowledge-scraper scrape arxiv cs.AI 20',
+    },
+}
+
+
+def print_help():
+    print("""
+Knowledge Scraper - Unified tool for scraping and searching public data
+
+USAGE:
+    ./knowledge-scraper <command> [options]
+
+COMMANDS:
+    scrape <source> <query> [...]    Scrape documents from a source
+    search <query> [collection]      Search indexed documents
+    list                              List all collections
+    help                              Show this help
+
+SOURCES:
+""")
+    for name, info in SOURCES.items():
+        requires = f" (requires {info['requires']})" if 'requires' in info else ""
+        print(f"    {name:20} - {info['description']}{requires}")
+    
+    print("""
+EXAMPLES:
+
+    # Scrape data sources
+    ./knowledge-scraper scrape federal-register "AI regulation" 60 20
+    ./knowledge-scraper scrape congress "climate change" 118 15
+    ./knowledge-scraper scrape courts "privacy" ca9 5 20
+    ./knowledge-scraper scrape patents "blockchain" 15
+    ./knowledge-scraper scrape trials "alzheimer" "gene therapy" 20
+    ./knowledge-scraper scrape arxiv cs.AI 50
+    
+    # Search across sources
+    ./knowledge-scraper search "how is AI being regulated?"
+    ./knowledge-scraper search "patent law for software" patents
+    ./knowledge-scraper search "clinical trials for alzheimer" trials
+    
+    # List collections
+    ./knowledge-scraper list
+
+WORKFLOW:
+    1. Scrape documents: ./knowledge-scraper scrape <source> <query>
+    2. Documents are auto-indexed into ZeroEntropy
+    3. Search semantically: ./knowledge-scraper search "your question"
+    
+REQUIREMENTS:
+    - ZeroEntropy API key: export ZEROENTROPY_API_KEY='your-key'
+    - Congress API key (optional): export CONGRESS_API_KEY='your-key'
+      Get at: https://api.congress.gov/sign-up/
+""")
+
+
+def scrape_source(source: str, args: list):
+    """Run scraper for a specific source"""
+    if source not in SOURCES:
+        print(f"Error: Unknown source '{source}'")
+        print(f"Available sources: {', '.join(SOURCES.keys())}")
+        return 1
+    
+    info = SOURCES[source]
+    
+    # Check requirements
+    if 'requires' in info:
+        import os
+        if not os.getenv(info['requires']):
+            print(f"Error: {info['requires']} environment variable required")
+            print(f"Example: export {info['requires']}='your-key'")
+            return 1
+    
+    script_path = SCRAPERS_DIR / info['script']
+    
+    if not script_path.exists():
+        print(f"Error: Scraper script not found: {script_path}")
+        return 1
+    
+    # Run scraper
+    cmd = ['python3', str(script_path)] + args
+    print(f"Running: {' '.join(cmd)}\n")
+    
+    result = subprocess.run(cmd)
+    return result.returncode
+
+
+def search_collection(query: str, collection: str = None):
+    """Search indexed documents"""
+    cmd = ['cargo', 'run', '--', 'search', query]
+    
+    if collection:
+        if collection not in [s['collection'] for s in SOURCES.values()]:
+            print(f"Warning: Unknown collection '{collection}'")
+        cmd.extend(['--collection', collection])
+    
+    print(f"Searching: {query}")
+    if collection:
+        print(f"Collection: {collection}")
+    print()
+    
+    result = subprocess.run(cmd)
+    return result.returncode
+
+
+def list_collections():
+    """List all collections"""
+    cmd = ['cargo', 'run', '--', 'list']
+    result = subprocess.run(cmd)
+    return result.returncode
+
+
+def main():
+    if len(sys.argv) < 2:
+        print_help()
+        return 1
+    
+    command = sys.argv[1]
+    
+    if command == 'help' or command == '--help' or command == '-h':
+        print_help()
+        return 0
+    
+    elif command == 'scrape':
+        if len(sys.argv) < 4:
+            print("Error: scrape requires <source> and arguments")
+            print("Example: ./knowledge-scraper scrape federal-register 'AI regulation' 30 20")
+            return 1
+        
+        source = sys.argv[2]
+        scraper_args = sys.argv[3:]
+        return scrape_source(source, scraper_args)
+    
+    elif command == 'search':
+        if len(sys.argv) < 3:
+            print("Error: search requires a query")
+            print("Example: ./knowledge-scraper search 'how is AI regulated'")
+            return 1
+        
+        query = sys.argv[2]
+        collection = sys.argv[3] if len(sys.argv) > 3 else None
+        return search_collection(query, collection)
+    
+    elif command == 'list':
+        return list_collections()
+    
+    else:
+        print(f"Error: Unknown command '{command}'")
+        print("Run './knowledge-scraper help' for usage")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
